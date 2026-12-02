@@ -54,6 +54,18 @@ TIPS: (1) Cold day-old rice only: warm rice steams and clumps. (2) Hottest wok, 
 if (ENTRY.length < 1 || ENTRY.length > 1000 || !ENTRY.trim()) {
   throw new Error(`entry is ${ENTRY.length} characters, cap is 1000`);
 }
+// Parent revision (thinking_revised fix + robustness): a trailing space
+// at a line end or a double space inside a line would read as
+// sloppiness to the judge. Reject both, line by line (blank lines are
+// allowed, and newlines between lines are the recipe's structure).
+for (const line of ENTRY.split('\n')) {
+  if (line !== line.trimEnd()) {
+    throw new Error('entry has a line with trailing whitespace');
+  }
+  if (/  /.test(line)) {
+    throw new Error('entry contains a double space');
+  }
+}
 if (/[\u0000-\u0008\u000B-\u001F\u007F]/.test(ENTRY)) {
   throw new Error('entry contains a control character');
 }
